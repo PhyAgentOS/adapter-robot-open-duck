@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## 节点接口与接线
+
+通过关节驱动控制 Open Duck，也可选用原生 RL 步行入口接收运动指令。有限步数的关节控制流程可以接入结束事件。
+
+| 运行入口 | 输入 | 输出 | 常见上游类型 | 常见下游类型 |
+| --- | --- | --- | --- | --- |
+| `robots-open-duck` | `tick`, `action`, `finish` (有限流程) | `state` | 控制器 / 定时器 | 策略 / 录制 |
+| `robots-open-duck-rl` | `tick`, `locomotion_command` | `state` | 导航 / 定时器 | 策略 |
+
+命令定义 · [pyproject.toml](pyproject.toml) (`robots-open-duck`, `robots_open_duck`, `robots-open-duck-rl`)
+
+端口定义 · [main.py](src/robots_open_duck/main.py) · [node.py](src/robots_open_duck/node.py) · [rl_driver.py](src/robots_open_duck/rl_driver.py) · [rl_main.py](src/robots_open_duck/rl_main.py)
+
+示例接线
+
+- [examples/02_dora_tests/hardware_minimal/dataflow.yaml](examples/02_dora_tests/hardware_minimal/dataflow.yaml) — `open_duck/state` → `state_check/state`
+
+### Endpoint 注册与 Tool 映射
+
+本仓节点通过 Dora 端口接入，未注册 Forge ToolEndpoint。
+
+### 版本适用范围
+
+| 分支 | 运行环境 | 对应版本源码 |
+| --- | --- | --- |
+| `master` | Forge 2.x | [pyproject.toml](pyproject.toml) · [接口实现](src/robots_open_duck/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-open-duck/blob/acf1532f44efff89cc5991c2d03305c1eb256c4a/pyproject.toml) · [接口实现](https://github.com/PhyAgentOS/adapter-robot-open-duck/blob/acf1532f44efff89cc5991c2d03305c1eb256c4a/src/robots_open_duck/main.py) |
+
 ## BREAKING CHANGE：Forge 2.x / Dora 1.x 迁移
 
 本次从 Forge 1.x / Dora 0.4.x 升级需要协同部署。节点对接前必须对齐 Forge 包、Dora CLI/coordinator/daemon、本节点及上下游节点的版本；不支持在 Forge 1.x 部署中只替换单个节点。可执行产物也需要使用匹配环境重新构建和部署。仍使用旧技术栈的部署请保留在 `stable/1.x`。
