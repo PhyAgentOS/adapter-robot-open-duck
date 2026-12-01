@@ -2,6 +2,34 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## Node interfaces and wiring
+
+Run the Open Duck joint driver or select the native RL walking entry point for locomotion commands. Finite joint-control workflows can wire a finish event.
+
+| Entry point | Inputs | Outputs | Typical upstream | Typical downstream |
+| --- | --- | --- | --- | --- |
+| `robots-open-duck` | `tick`, `action`, `finish` (finite mode) | `state` | controller / timer | policy / recorder |
+| `robots-open-duck-rl` | `tick`, `locomotion_command` | `state` | navigation / timer | policy |
+
+Declared commands · [pyproject.toml](pyproject.toml) (`robots-open-duck`, `robots_open_duck`, `robots-open-duck-rl`)
+
+Port definitions · [main.py](src/robots_open_duck/main.py) · [node.py](src/robots_open_duck/node.py) · [rl_driver.py](src/robots_open_duck/rl_driver.py) · [rl_main.py](src/robots_open_duck/rl_main.py)
+
+Example connections
+
+- [examples/02_dora_tests/hardware_minimal/dataflow.yaml](examples/02_dora_tests/hardware_minimal/dataflow.yaml) — `open_duck/state` → `state_check/state`
+
+### Endpoints and Tool bindings
+
+This node has no Forge ToolEndpoint registration. Its Dora ports are the integration surface.
+
+### Version lines
+
+| Branch | Runtime family | Source for this line |
+| --- | --- | --- |
+| `master` | Forge 2.x | [pyproject.toml](pyproject.toml) · [interface](src/robots_open_duck/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-open-duck/blob/acf1532f44efff89cc5991c2d03305c1eb256c4a/pyproject.toml) · [interface](https://github.com/PhyAgentOS/adapter-robot-open-duck/blob/acf1532f44efff89cc5991c2d03305c1eb256c4a/src/robots_open_duck/main.py) |
+
 ## BREAKING CHANGE: Forge 2.x / Dora 1.x migration
 
 This migration from Forge 1.x / Dora 0.4.x requires coordinated deployment. Align the Forge packages, Dora CLI/coordinator/daemon, this node and its peer nodes before connecting a dataflow; replacing only one node in a Forge 1.x deployment is unsupported. Rebuild and redeploy executable artifacts with the matching environment. Keep `stable/1.x` for deployments that still use the previous stack.
